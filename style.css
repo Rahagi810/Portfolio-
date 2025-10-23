@@ -1,0 +1,600 @@
+/* Palet Warna Laut:
+   Biru Cerah (Permukaan): #4A90E2
+   Biru Sedang: #0077B6
+   Biru Gelap (Kedalaman): #03045E
+*/
+
+:root {
+    --light-blue: #4A90E2;
+    --mid-blue: #0077B6;
+    --dark-blue: #03045E;
+    --text-color-light: #f0f0f0;
+    --text-color-dark: #1a1a1a;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+    scroll-behavior: smooth;
+}
+
+body {
+    overflow-x: hidden; /* Mencegah scroll horizontal */
+    background-color: var(--light-blue); /* Default background */
+    color: var(--text-color-dark); /* Default text color */
+}
+
+/* --------------------
+   EFEK GRADASI BACKGROUND LAUT
+   -------------------- */
+#main-content {
+    /* Gradasi vertikal dari biru cerah ke biru gelap, meniru kedalaman laut */
+    background: linear-gradient(
+        to bottom,
+        var(--light-blue) 0%,      /* Biru Cerah di atas */
+        #00B4D8 20%,
+        #0077B6 40%,
+        #005990 60%,
+        #023E8A 80%,
+        var(--dark-blue) 100%     /* Biru Gelap di bawah */
+    );
+    min-height: 400vh; /* Membuat konten cukup panjang untuk scroll */
+}
+
+/* --------------------
+   EFEK KURSOR (WATER EFFECT)
+   -------------------- */
+.water-ripple {
+    position: fixed;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    pointer-events: none; /* Penting agar tidak menghalangi klik */
+    transform: translate(-50%, -50%) scale(0);
+    animation: ripple-out 0.8s ease-out forwards;
+    z-index: 9999;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+}
+
+@keyframes ripple-out {
+    from {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 1;
+    }
+    to {
+        transform: translate(-50%, -50%) scale(2);
+        opacity: 0;
+    }
+}
+
+/* --------------------
+   EFEK GELEMBUNG (BUBBLES)
+   -------------------- */
+.bubble {
+    position: fixed;
+    bottom: -100px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    pointer-events: auto;
+    cursor: pointer;
+    box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.6);
+    z-index: 100;
+    animation: bubble-rise 10s infinite linear;
+}
+
+/* Efek pop saat diklik */
+.bubble.popped {
+    opacity: 0;
+    transform: scale(2);
+    transition: all 0.2s ease-out;
+}
+
+@keyframes bubble-rise {
+    0% {
+        transform: translateY(0);
+        opacity: 0.5;
+    }
+    50% {
+        opacity: 0.7;
+    }
+    100% {
+        transform: translateY(-120vh);
+        opacity: 0;
+    }
+}
+
+/* Gelembung Awal (Preloader) */
+#initial-bubbles-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--light-blue);
+    z-index: 10000;
+    opacity: 1;
+    transition: opacity 1s ease-out;
+    pointer-events: none;
+}
+
+#initial-bubbles-overlay.fade-out {
+    opacity: 0;
+}
+
+/* --------------------
+   LAYOUT DASAR & FADE Teks
+   -------------------- */
+.section {
+    min-height: 100vh;
+    padding: 100px 5%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    text-align: center;
+}
+
+/* Judul Utama */
+.ocean-title {
+    font-size: 4rem;
+    font-weight: 700;
+    letter-spacing: 5px;
+    margin-bottom: 40px;
+    /* Efek teks 3D dalam lautan */
+    text-shadow: 2px 2px 0 var(--mid-blue), 
+                 4px 4px 0 rgba(0, 0, 0, 0.2);
+    /* Animasi ombak kecil pada teks */
+    animation: wave-text 3s infinite alternate ease-in-out;
+}
+
+@keyframes wave-text {
+    from { transform: translateY(0); }
+    to { transform: translateY(-5px); }
+}
+
+/* Judul Section */
+.section h2 {
+    font-size: 3rem;
+    margin-bottom: 50px;
+    font-weight: 600;
+    text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.3);
+    color: var(--text-color-dark); /* Default, akan di-override oleh JS */
+}
+
+/* --------------------
+   GRADASI WARNA TEKS (DENGAN JAVASCRIPT)
+   -------------------- */
+/* Class yang akan ditambahkan oleh JS untuk gradasi teks */
+.light-text {
+    color: white !important;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.medium-text {
+    color: #f0f0f0 !important;
+}
+
+/* --------------------
+   BUTTONS INTERAKTIF
+   -------------------- */
+.navigation-buttons {
+    display: flex;
+    gap: 20px;
+}
+
+.nav-button {
+    background: var(--mid-blue);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.3s ease-out, box-shadow 0.3s ease-out;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Efek Hover Unik: Air Menyapu */
+.nav-button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.nav-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.3); /* Cahaya seperti air */
+    transform: skewX(-30deg);
+    transition: all 0.5s ease;
+}
+
+.nav-button:hover::before {
+    left: 100%;
+}
+
+/* --------------------
+   BAGIAN ABOUT ME
+   -------------------- */
+.about-card {
+    max-width: 800px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    text-align: justify;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: white; /* Kontras di atas biru */
+}
+
+.about-card p {
+    margin-bottom: 15px;
+    line-height: 1.6;
+}
+
+/* --------------------
+   BAGIAN SKILL
+   -------------------- */
+.skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    max-width: 1200px;
+    width: 100%;
+    margin-top: 30px;
+}
+
+.skill-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(5px);
+    border-radius: 15px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease-out, background 0.3s;
+    color: white;
+}
+
+.skill-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.skill-card h3 {
+    margin-bottom: 10px;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.skill-icon {
+    font-size: 3rem;
+    margin-bottom: 10px;
+}
+
+.skill-description {
+    font-size: 0.95rem;
+    opacity: 0.9;
+}
+
+/* Floating Emojis di Skill Section */
+#floating-emojis-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.floating-emoji {
+    position: absolute;
+    font-size: 3rem;
+    opacity: 0; /* Awalnya tersembunyi */
+    transition: opacity 0.5s ease-in-out;
+    animation: float-emoji 20s infinite linear;
+}
+
+@keyframes float-emoji {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(100px, -50px) rotate(10deg); }
+    50% { transform: translate(-50px, -150px) rotate(-10deg); }
+    75% { transform: translate(50px, -200px) rotate(5deg); }
+    100% { transform: translate(0, -300px) rotate(0deg); }
+}
+
+/* --------------------
+   BAGIAN KONTAK
+   -------------------- */
+.contact-info {
+    max-width: 600px;
+    padding: 30px;
+    color: white;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 15px;
+}
+
+.whatsapp-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #25D366; /* Warna WhatsApp */
+    color: white;
+    text-decoration: none;
+    padding: 12px 25px;
+    margin-top: 20px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    transition: background 0.3s, transform 0.3s;
+    box-shadow: 0 4px 10px rgba(37, 211, 102, 0.5);
+}
+
+.whatsapp-button:hover {
+    background: #128C7E;
+    transform: scale(1.05);
+}
+
+.button-icon {
+    font-size: 1.4rem;
+}
+
+/* --------------------
+   ACHIEVEMENT POPUP (EASTER EGG)
+   -------------------- */
+#achievement {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: #ffc107; /* Warna Steam/Prestasi */
+    color: #333;
+    padding: 15px 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+    z-index: 5000;
+    opacity: 0;
+    transform: translateX(120%);
+    transition: all 0.5s ease-in-out;
+}
+
+#achievement.achievement-visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* --------------------
+   RESPONSIVENESS (Mobile First)
+   -------------------- */
+@media (max-width: 768px) {
+    .ocean-title {
+        font-size: 2.5rem;
+    }
+    .section h2 {
+        font-size: 2rem;
+    }
+    .navigation-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .nav-button {
+        width: 250px;
+    }
+    .about-card, .contact-info {
+        padding: 20px;
+    }
+}
+/* --- Revisi di style.css (Hanya bagian yang diubah/ditambah) --- */
+
+/* --------------------
+   EFEK KURSOR AIR (RIPPLE) - Dibuat lebih besar dan lebih transparan
+   -------------------- */
+.water-ripple {
+    position: fixed;
+    width: 60px; /* Ukuran diperbesar */
+    height: 60px; /* Ukuran diperbesar */
+    border-radius: 50%;
+    /* Gunakan warna putih untuk efek cahaya di air, transparansi rendah */
+    background: rgba(255, 255, 255, 0.1); 
+    border: 2px solid rgba(255, 255, 255, 0.5); /* Tambah border halus */
+    pointer-events: none; 
+    transform: translate(-50%, -50%) scale(0.1); /* Mulai dari sangat kecil */
+    animation: ripple-out 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; /* Animasi lebih panjang dan lembut */
+    z-index: 9999;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+}
+
+@keyframes ripple-out {
+    0% {
+        transform: translate(-50%, -50%) scale(0.1);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(2.5); /* Skala akhir diperbesar */
+        opacity: 0;
+    }
+}
+
+/* --------------------
+   GELEMBUNG AWAL (PRELOADER) - Animasi dibuat lebih organik
+   -------------------- */
+.bubble.initial-bubble {
+    /* Hapus properti bottom dari JS, biarkan animasi yang mengatur pergerakan */
+    animation: bubble-float-in 3s ease-out forwards; /* Animasi khusus saat masuk */
+    opacity: 0; /* Mulai dari tidak terlihat */
+}
+
+@keyframes bubble-float-in {
+    0% {
+        transform: translateY(100vh); /* Mulai dari luar layar bawah */
+        opacity: 0;
+    }
+    50% {
+        opacity: 1; /* Puncak opacity di tengah */
+    }
+    100% {
+        transform: translateY(0); /* Berhenti di posisi statis yang ditentukan JS/HTML */
+        opacity: 0; /* Fade out di akhir preloader */
+    }
+}
+
+/* Tambahkan ini di body untuk memungkinkan background bereaksi terhadap kursor */
+body {
+    /* ... properti body lainnya ... */
+    position: relative; /* Penting untuk penempatan riak air */
+}
+
+/* --------------------
+   EFEK PERGERAKAN BACKGROUND DENGAN KURSOR (PARALLAX HUE)
+   Ini hanya akan bekerja jika digabungkan dengan perubahan di JavaScript.
+   -------------------- */
+#main-content {
+    /* ... properti background linear-gradient lainnya ... */
+    transition: filter 0.1s linear; /* Transisi untuk perubahan filter agar halus */
+}
+/* --- Revisi di style.css --- */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    /* GANTI FONT FAMILY DEFAULT */
+    font-family: 'Varela Round', sans-serif; 
+    scroll-behavior: smooth;
+}
+
+/* Judul Utama */
+.ocean-title {
+    /* GUNAKAN FONT KHUSUS UNTUK JUDUL BESAR */
+    font-family: 'Bubblegum Sans', cursive;
+    font-size: 4.5rem; /* Ukuran sedikit diperbesar agar lebih menonjol */
+    font-weight: 400; /* Font Bubblegum Sans hanya memiliki satu weight */
+    letter-spacing: 7px; /* Spasi diperlebar untuk kesan playful */
+    margin-bottom: 40px;
+    /* Efek teks 3D dalam lautan */
+    text-shadow: 4px 4px 0 var(--mid-blue), 
+                 6px 6px 0 rgba(0, 0, 0, 0.3); /* Shadow dipertebal */
+    /* Animasi ombak kecil pada teks */
+    animation: wave-text 3s infinite alternate ease-in-out;
+}
+
+/* Judul Section */
+.section h2 {
+    /* GUNAKAN FONT KHUSUS UNTUK SUB-JUDUL */
+    font-family: 'Bubblegum Sans', cursive;
+    font-size: 3.5rem; /* Ukuran sedikit diperbesar */
+    margin-bottom: 50px;
+    font-weight: 400; 
+    text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.4); /* Shadow lebih jelas */
+    color: var(--text-color-dark); 
+}
+
+/* Judul Skill Card */
+.skill-card h3 {
+    font-family: 'Bubblegum Sans', cursive;
+    margin-bottom: 10px;
+    font-size: 1.8rem;
+    font-weight: 400;
+}
+
+
+/* Bagian lain yang menggunakan font default Varela Round (p, button, desc) TIDAK perlu diubah, karena sudah diatur di `* {}`. */
+
+/* --- RESPONSIVENESS REVISI --- */
+@media (max-width: 768px) {
+    .ocean-title {
+        font-size: 3rem; /* Penyesuaian untuk mobile */
+    }
+    .section h2 {
+        font-size: 2.5rem; /* Penyesuaian untuk mobile */
+    }
+}
+/* GANTI BAGIAN INI DI style.css */
+.about-card {
+    max-width: 800px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    text-align: justify;
+    /* REVISI SHADOW UNTUK EFEK MELAYANG DAN MENONJOL */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), /* Bayangan utama */
+                0 0 50px rgba(74, 144, 226, 0.7); /* Bayangan aura biru (seperti cahaya air) */
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: white; 
+    
+    /* Tambahkan transisi untuk gerakan hover yang halus */
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+}
+
+/* EFEK HOVER: Angkat dan Pop */
+.about-card:hover {
+    transform: translateY(-15px) scale(1.02); /* Angkat lebih tinggi */
+    /* Ganti bayangan saat hover (lebih terang, lebih jauh) */
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6), 
+                0 0 60px rgba(255, 255, 255, 0.8); /* Aura putih saat di-hover */
+}
+/* GANTI BAGIAN INI DI style.css */
+.skill-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(5px);
+    border-radius: 15px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    /* REVISI SHADOW UNTUK EFEK MELAYANG */
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+    /* Pertahankan transisi lama, tapi perbarui cubic-bezier untuk efek pantulan */
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                background 0.3s, 
+                box-shadow 0.4s;
+    color: white;
+}
+
+/* EFEK HOVER: Angkat dan Pop */
+.skill-card:hover {
+    transform: translateY(-10px) scale(1.05); /* Angkat dan skala lebih jauh */
+    background: rgba(255, 255, 255, 0.25);
+    /* Ganti bayangan saat hover (lebih gelap, lebih menonjol) */
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5), 
+                0 0 15px rgba(255, 255, 255, 0.5); /* Aura lembut */
+}
+/* --- REVISI DI style.css UNTUK EFEK RIPPLE LEBIH HALUS --- */
+
+.water-ripple {
+    position: fixed;
+    width: 40px; /* Diperkecil dari 60px */
+    height: 40px; /* Diperkecil dari 60px */
+    border-radius: 50%;
+    /* Opasitas background dikurangi lagi (dari 0.1 menjadi 0.05) */
+    background: rgba(255, 255, 255, 0.05); 
+    /* Opasitas border dikurangi (dari 0.5 menjadi 0.2) */
+    border: 1px solid rgba(255, 255, 255, 0.2); 
+    pointer-events: none; 
+    transform: translate(-50%, -50%) scale(0.1); 
+    /* Durasi dikurangi dari 1.5s menjadi 1s agar lebih cepat hilang */
+    animation: ripple-out 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; 
+    z-index: 9999;
+    /* Efek glow dikurangi */
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+}
+
+@keyframes ripple-out {
+    0% {
+        transform: translate(-50%, -50%) scale(0.1);
+        opacity: 0.8; /* Opasitas puncak dikurangi */
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(2); /* Skala akhir diperkecil dari 2.5 */
+        opacity: 0;
+    }
+}
